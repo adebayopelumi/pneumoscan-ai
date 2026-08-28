@@ -1,6 +1,6 @@
 import streamlit as st
 from PIL import Image
-import os, sys, pathlib, datetime
+import os, sys, pathlib, datetime, json, hashlib, tempfile
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
@@ -160,22 +160,28 @@ hr { border-color: #2a2f3e !important; }
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
-def heatmap_region(arr: np.ndarray) -> str:
-    h, w = arr.shape[:2]
-    heat = arr.mean(axis=2).astype(float)
+def heatmap_region(cam: np.ndarray) -> str:
+    """Name the dominant region of the raw Grad-CAM activation map.
+
+    Takes the grayscale CAM (0-1), not the colour overlay: the overlay blends in
+    the X-ray itself, so a bright chest would sway the region regardless of where
+    the model actually looked.
+    """
+    heat = cam.astype(float)
+    h, w = heat.shape[:2]
     tv, bv = heat[:h//2, :].mean(), heat[h//2:, :].mean()
     lv, rv = heat[:, :w//2].mean(), heat[:, w//2:].mean()
     dv, dh = abs(tv - bv), abs(lv - rv)
-    if dv < 5 and dh < 5:
+    if dv < 0.02 and dh < 0.02:
         return "bilateral lung fields"
     if dv > dh:
         return ("upper" if tv > bv else "lower") + " lung fields"
     return ("left" if lv > rv else "right") + "-sided lung field"
 
 
-def build_explanation(prediction: str, confidence: float, arr: np.ndarray) -> str:
-    region = heatmap_region(arr)
-    pct = f"{confidence:.0%}"
+def build_explanation(prediction: str, confidence: float, cam: np.ndarray) -> str:
+    region = heatmap_region(cam)
+    pct = f"{confidence:.1%}"  # .0% rounded 99.5% up to a misleading "100%"
     if prediction == "Pneumonia":
         level = "high" if confidence > 0.85 else "moderate"
         return (
@@ -198,7 +204,12 @@ def build_explanation(prediction: str, confidence: float, arr: np.ndarray) -> st
     )
 
 
-def build_pdf(image, arr, prediction, confidence, explanation):
+@st.cache_data(show_spinner=False, max_entries=8)
+def build_pdf(_image, _arr, prediction, confidence, explanation, cache_key):
+    """Build the PDF report. Cached on cache_key (a digest of the uploaded file)
+    so it is generated once per upload rather than on every widget rerun.
+    The leading-underscore args are excluded from Streamlit's hashing."""
+    image, arr = _image, _arr
     from fpdf import FPDF
 
     class PDF(FPDF):
@@ -240,22 +251,26 @@ def build_pdf(image, arr, prediction, confidence, explanation):
     pdf.cell(0, 6, f"Confidence: {confidence:.1%}", ln=True)
     pdf.ln(5)
 
-    def save_tmp(img, name):
-        p = f"/tmp/{name}.jpg"
-        img.save(p, "JPEG", quality=90)
-        return p
+    # A private temp dir per report — fixed /tmp paths would collide between
+    # concurrent users on a shared deployment.
+    with tempfile.TemporaryDirectory(prefix="pneumoscan_") as tmpdir:
+        def save_tmp(img, name):
+            p = os.path.join(tmpdir, f"{name}.jpg")
+            img.save(p, "JPEG", quality=90)
+            return p
 
-    orig_p = save_tmp(image.resize((300, 300)), "orig")
-    heat_p = save_tmp(Image.fromarray(arr).resize((300, 300)), "heat")
+        orig_p = save_tmp(image.resize((300, 300)), "orig")
+        heat_p = save_tmp(Image.fromarray(arr).resize((300, 300)), "heat")
 
-    pdf.set_font("Helvetica", "B", 9)
-    pdf.set_text_color(80, 80, 80)
-    pdf.cell(95, 6, "Original X-ray", align="C")
-    pdf.cell(10, 6, "")
-    pdf.cell(95, 6, "Grad-CAM Heatmap", align="C", ln=True)
-    y = pdf.get_y()
-    pdf.image(orig_p, x=10,  y=y, w=90, h=90)
-    pdf.image(heat_p, x=110, y=y, w=90, h=90)
+        pdf.set_font("Helvetica", "B", 9)
+        pdf.set_text_color(80, 80, 80)
+        pdf.cell(95, 6, "Original X-ray", align="C")
+        pdf.cell(10, 6, "")
+        pdf.cell(95, 6, "Grad-CAM Heatmap", align="C", ln=True)
+        y = pdf.get_y()
+        pdf.image(orig_p, x=10,  y=y, w=90, h=90)
+        pdf.image(heat_p, x=110, y=y, w=90, h=90)
+
     pdf.set_y(y + 94)
     pdf.ln(5)
 
@@ -319,9 +334,25 @@ with st.sidebar:
 
 # ── Model check ────────────────────────────────────────────────────────────────
 MODEL_PATH = "models/pneumonia_model.pth"
+METRICS_PATH = "models/metrics.json"
+
 if not os.path.exists(MODEL_PATH):
     st.error("No trained model found at `models/pneumonia_model.pth`.")
     st.stop()
+
+
+@st.cache_data(show_spinner=False)
+def load_metrics():
+    """Read the metrics written by training.train, so the figures shown here
+    track the checkpoint actually in models/ instead of a hardcoded number."""
+    try:
+        with open(METRICS_PATH) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+METRICS = load_metrics()
 
 from app.inference import predict_with_gradcam  # noqa: E402
 
@@ -353,13 +384,15 @@ if uploaded_file is None:
     st.stop()
 
 # ── Inference ──────────────────────────────────────────────────────────────────
-image = Image.open(uploaded_file).convert("RGB")
+file_bytes  = uploaded_file.getvalue()
+upload_key  = hashlib.sha256(file_bytes).hexdigest()
+image       = Image.open(uploaded_file).convert("RGB")
 
 with st.spinner("Analysing X-ray..."):
-    prediction, confidence, heatmap = predict_with_gradcam(image)
+    prediction, confidence, heatmap, cam = predict_with_gradcam(image)
 
 arr         = np.array(heatmap) if not isinstance(heatmap, np.ndarray) else heatmap
-explanation = build_explanation(prediction, confidence, arr)
+explanation = build_explanation(prediction, confidence, cam)
 is_pneu     = prediction == "Pneumonia"
 color       = "red" if is_pneu else "green"
 icon        = "🔴" if is_pneu else "🟢"
@@ -404,6 +437,16 @@ with res_left:
     """, unsafe_allow_html=True)
 
 with res_right:
+    val_size = METRICS.get("val_size")
+    if "val_f1" in METRICS:
+        f1_line = f"{METRICS['val_f1']:.4f}"
+        if val_size:
+            f1_line += f" <span style='color:#5a6480;'>(n={val_size})</span>"
+    else:
+        f1_line = "<span style='color:#5a6480;'>not recorded — rerun training</span>"
+
+    img_size = METRICS.get("image_size", 224)
+
     st.markdown(f"""
     <div class="result-card">
         <div class="section-title">Analysis Details</div>
@@ -414,8 +457,8 @@ with res_right:
         <br><br>
         <div style="color:#8892b0; font-size:0.88rem; line-height:1.8;">
             <b style="color:#ccd6f6;">Model:</b> ResNet18 (ImageNet pretrained)<br>
-            <b style="color:#ccd6f6;">Val F1-Score:</b> 0.9373<br>
-            <b style="color:#ccd6f6;">Image size:</b> 224 x 224 px<br>
+            <b style="color:#ccd6f6;">Val F1-Score:</b> {f1_line}<br>
+            <b style="color:#ccd6f6;">Image size:</b> {img_size} x {img_size} px<br>
             <b style="color:#ccd6f6;">Classes:</b> Normal / Pneumonia
         </div>
     </div>
@@ -428,7 +471,7 @@ st.markdown('</div>', unsafe_allow_html=True)
 
 # ── PDF Download ───────────────────────────────────────────────────────────────
 st.markdown('<p class="section-title" style="margin-top:8px;">Download Report</p>', unsafe_allow_html=True)
-pdf_bytes = build_pdf(image, arr, prediction, confidence, explanation)
+pdf_bytes = build_pdf(image, arr, prediction, confidence, explanation, upload_key)
 ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 st.download_button(
     label="⬇  Download Full PDF Report",

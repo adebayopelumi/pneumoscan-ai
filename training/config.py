@@ -6,6 +6,7 @@ VAL_DIR = os.path.join(DATA_DIR, "val")
 TEST_DIR = os.path.join(DATA_DIR, "test")
 MODEL_DIR = "models"
 MODEL_PATH = os.path.join(MODEL_DIR, "pneumonia_model.pth")
+METRICS_PATH = os.path.join(MODEL_DIR, "metrics.json")
 
 IMAGE_SIZE = 224
 BATCH_SIZE = 32

@@ -47,7 +47,7 @@ def evaluate():
 
     cm = confusion_matrix(all_labels, all_preds)
     disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=CLASS_NAMES)
-    disp.plot(colormap="Blues")
+    disp.plot(cmap="Blues")
     plt.title("Confusion Matrix — Test Set")
     plt.tight_layout()
     plt.savefig("confusion_matrix.png", dpi=150)

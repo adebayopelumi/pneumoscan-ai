@@ -21,7 +21,7 @@ def _load_model():
         _device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         model = models.resnet18(weights=None)
         model.fc = nn.Linear(model.fc.in_features, NUM_CLASSES)
-        model.load_state_dict(torch.load(MODEL_PATH, map_location=_device))
+        model.load_state_dict(torch.load(MODEL_PATH, map_location=_device, weights_only=True))
         model.to(_device)
         model.eval()
         _model = model
@@ -43,6 +43,6 @@ def predict_with_gradcam(pil_image: Image.Image):
     label = CLASS_NAMES[predicted_class]
 
     rgb_float = np.array(pil_image.resize((224, 224))).astype(np.float32) / 255.0
-    heatmap = generate_gradcam(model, img_tensor, predicted_class, rgb_float)
+    heatmap, cam = generate_gradcam(model, img_tensor, predicted_class, rgb_float)
 
-    return label, confidence_score, heatmap
+    return label, confidence_score, heatmap, cam
