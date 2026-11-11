@@ -1,0 +1,573 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..500;1,9..144,100..500&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ─────────────────────────────────────────────────────────────────────────
+   PneumoScan theme — tokens from DESIGN.md
+   Editorial New → Fraunces, AkkuratLL → Inter (the spec's open substitutes)
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --primary: #2a72de;
+  --on-primary: #ffffff;
+  --stone: #4a4741;
+  --clay: #6b443d;
+  --espresso: #39221e;
+  --gold: #af751b;
+  --ochre: #bc924c;
+  --gold-soft: #ddaa61;
+  --gold-pale: #ddbe78;
+  --forest: #224228;
+  --olive: #5c6f5d;
+  --sage: #849671;
+  --sage-pale: #ced4b8;
+  --canvas: #f7f1e8;
+  --surface: #ffffff;
+  --surface-grey: #ececec;
+  --silver: #cccac7;
+  --ink-band: #000000;
+  --ink-band-soft: #19191c;
+  --ink: #1c1b1a;
+  --ash: #838280;
+  --mute: #a8a5a0;
+  --hairline: #e1dcd3;
+  --error: #e33a22;
+
+  --serif: 'Fraunces', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', 'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 24px;
+  --r-xl: 40px;
+  --r-full: 9999px;
+
+  /* Centres content in a 1200px column while bands stay full-bleed.
+     The % resolves against whichever element uses it. */
+  --gutter: max(32px, calc((100% - 1200px) / 2));
+  --section-y: 96px;
+
+  --shadow-1: 0 1px 2px rgba(57, 34, 30, 0.04), 0 8px 24px rgba(57, 34, 30, 0.06);
+  --shadow-2: 0 2px 6px rgba(57, 34, 30, 0.05), 0 18px 48px rgba(57, 34, 30, 0.09);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: 16px;
+    --section-y: 56px;
+  }
+}
+
+/* ── Streamlit chrome ─────────────────────────────────────────────────── */
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+#MainMenu,
+footer:not(.ps-footer) { display: none !important; }
+
+.stApp { background: var(--canvas); color: var(--ink); }
+
+[data-testid="stMainBlockContainer"] {
+  max-width: none !important;
+  padding: 0 !important;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: 0; }
+
+/* st.html wrappers should not add their own spacing */
+[data-testid="stHtml"] { margin: 0; }
+
+/* ── Base type ────────────────────────────────────────────────────────── */
+.ps, .ps * { box-sizing: border-box; }
+.ps { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+/* Margins only: a padding reset here would outrank single-class components. */
+.ps p, .ps h1, .ps h2, .ps h3, .ps figure, .ps ul { margin: 0; }
+.ps ul { padding-left: 0; }
+.ps a { color: inherit; text-decoration: none; }
+
+.ps-eyebrow {
+  font: 700 12px/1.2 var(--sans);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ps-display {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(48px, 8.4vw, 110px);
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.ps-display em, .ps-h1 em, .ps-h2 em { font-style: italic; font-weight: 300; }
+.ps-display-2 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(48px, 6.2vw, 80px);
+  line-height: 1.1;
+}
+.ps-h1 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(40px, 5.2vw, 68px);
+  line-height: 1.1;
+}
+.ps-h2 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.ps-title { font: 400 clamp(24px, 2.4vw, 32px)/1.25 var(--sans); }
+.ps-lead {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.35;
+}
+.ps-body-lg { font: 400 20px/1.5 var(--sans); }
+.ps-body    { font: 400 18px/1.5 var(--sans); }
+.ps-body-sm { font: 400 16px/1.5 var(--sans); }
+.ps-ui      { font: 400 14px/1.4 var(--sans); }
+.ps-caption { font: 400 13px/1.4 var(--sans); color: var(--ash); }
+
+.ps-stone { color: var(--stone); }
+.ps-ash   { color: var(--ash); }
+.ps-mute  { color: var(--mute); }
+.ps-on-dark { color: var(--on-primary); }
+
+@media (max-width: 767px) {
+  .ps-body-lg { font-size: 18px; }
+  .ps-body    { font-size: 16px; }
+}
+
+/* ── Bands (full-bleed sections) ──────────────────────────────────────── */
+.ps-band { padding: var(--section-y) var(--gutter); }
+.ps-band--sage  { background: var(--sage-pale); }
+.ps-band--tight-top { padding-top: 24px; }
+.ps-band--flush-bottom { padding-bottom: 0; }
+
+.ps-section-head { max-width: 720px; display: grid; gap: 16px; margin-bottom: 48px; }
+.ps-section-head--center { margin-inline: auto; text-align: center; justify-items: center; }
+
+/* ── Announcement + nav ───────────────────────────────────────────────── */
+.ps-announce {
+  padding: 10px var(--gutter);
+  text-align: center;
+  border-bottom: 1px solid var(--hairline);
+}
+.ps-announce .ps-eyebrow { font-size: 11px; color: var(--stone); }
+
+.ps-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px var(--gutter);
+}
+.ps-wordmark {
+  font: 600 17px/1 var(--sans);
+  letter-spacing: 0.32em;
+  color: var(--stone);
+  text-transform: uppercase;
+}
+.ps-navlinks { display: flex; gap: 32px; }
+.ps-navlinks a {
+  font: 400 14px/1.4 var(--sans);
+  color: var(--stone);
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.ps-navlinks a:hover { border-bottom-color: var(--stone); }
+@media (max-width: 600px) { .ps-navlinks { display: none; } }
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+.ps-hero {
+  padding: 72px var(--gutter) 80px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+.ps-hero .ps-lead { max-width: 640px; color: var(--stone); }
+.ps-hero--compact { padding: 40px var(--gutter) 48px; gap: 18px; }
+.ps-hero--compact .ps-display { font-size: clamp(40px, 5.2vw, 68px); line-height: 1.1; }
+.ps-hero--compact .ps-lead { display: none; }
+
+/* ── Upload section ───────────────────────────────────────────────────── */
+/* Column gaps come from st.columns(gap=…): overriding them in CSS breaks
+   Streamlit's width maths and makes the columns wrap. */
+.st-key-analyse {
+  padding: 0 var(--gutter) var(--section-y);
+}
+
+.ps-upload-copy { display: grid; gap: 16px; }
+.ps-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ps-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--silver);
+  border-radius: var(--r-full);
+  font: 400 14px/1 var(--sans);
+  color: var(--stone);
+  background: var(--canvas);
+}
+
+.st-key-dropcard {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-1);
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzone"] {
+  background: var(--canvas);
+  border: 1.5px dashed var(--silver);
+  border-radius: var(--r-md);
+  padding: 40px 28px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzone"]::before {
+  content: "Drag and drop your X-ray here";
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"])::before {
+  content: "Your X-ray";
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzoneInstructions"] { margin: 0; }
+.st-key-dropcard [data-testid="stFileUploaderDropzone"]:hover {
+  border-color: var(--stone);
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzoneInstructions"] span,
+.st-key-dropcard [data-testid="stFileUploaderDropzoneInstructions"] small {
+  font-family: var(--sans);
+}
+.st-key-dropcard [data-testid="stFileUploaderDropzoneInstructions"] small { color: var(--ash); }
+.st-key-dropcard [data-testid="stFileUploaderDropzoneInstructions"] svg { color: var(--stone); }
+
+/* Uploader button: quiet stone outline pill by default; streamlit_app.py turns
+   it action-blue while no file is loaded. */
+.st-key-dropcard [data-testid="stBaseButton-secondary"] {
+  background: var(--canvas);
+  color: var(--stone);
+  border: 1px solid var(--stone);
+  border-radius: var(--r-full);
+  font: 600 16px/1 var(--sans);
+  min-height: 44px;
+  padding: 0 22px;
+}
+.st-key-dropcard [data-testid="stBaseButton-secondary"]:hover {
+  background: var(--stone);
+  color: var(--on-primary);
+}
+
+/* Loaded file: a white chip plus circular icon controls */
+.st-key-dropcard [data-testid="stFileChips"] { justify-content: center; gap: 12px; }
+.st-key-dropcard [data-testid="stFileChip"] {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-full);
+  padding: 6px 6px 6px 16px;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+.st-key-dropcard [data-testid="stFileChipDeleteBtn"] button,
+.st-key-dropcard [data-testid="stBaseButton-borderlessIcon"] {
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--stone);
+}
+.st-key-dropcard [data-testid="stFileChipDeleteBtn"] button:hover,
+.st-key-dropcard [data-testid="stBaseButton-borderlessIcon"]:hover {
+  border-color: var(--stone);
+  color: var(--ink);
+}
+
+/* ── How it works (empty state) ───────────────────────────────────────── */
+.ps-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.ps-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 32px 28px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.ps-step-num {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.ps-card .ps-title { font-size: 24px; }
+@media (max-width: 1023px) { .ps-steps { grid-template-columns: 1fr; } }
+
+/* ── Verdict band ─────────────────────────────────────────────────────── */
+.ps-verdict { color: var(--on-primary); }
+.ps-verdict--pneumonia { background: var(--clay); }
+.ps-verdict--normal    { background: var(--forest); }
+.ps-verdict .ps-eyebrow { color: var(--on-primary); opacity: 0.85; }
+
+.ps-verdict-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+.ps-verdict-copy { display: grid; gap: 20px; }
+.ps-verdict-copy .ps-display-2 { color: var(--on-primary); }
+.ps-verdict-copy .ps-body-lg { max-width: 520px; color: rgba(255, 255, 255, 0.92); }
+.ps-verdict-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--r-full);
+  font: 400 13px/1.4 var(--sans);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ps-verdict-data { display: grid; justify-items: center; gap: 32px; }
+
+.ps-stat {
+  width: 168px;
+  aspect-ratio: 1;
+  border-radius: var(--r-full);
+  background: var(--canvas);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.ps-stat-num {
+  font: 400 40px/1.1 var(--sans);
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+}
+.ps-stat-cap {
+  font: 400 13px/1.35 var(--sans);
+  color: var(--ash);
+  max-width: 120px;
+  margin: 0 auto;
+}
+.ps-stat--lg { width: 208px; }
+.ps-stat--lg .ps-stat-num { font-size: 48px; }
+
+.ps-split { width: 100%; max-width: 440px; display: grid; gap: 12px; }
+.ps-split-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 14px/1.4 var(--sans);
+  color: rgba(255, 255, 255, 0.7);
+}
+.ps-split-labels .is-pred { color: var(--on-primary); font-weight: 600; }
+.ps-split-bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+.ps-split-bar span { display: block; height: 100%; min-width: 3px; border-radius: var(--r-full); }
+.ps-seg-normal    { background: var(--sage-pale); }
+.ps-seg-pneumonia { background: var(--gold-soft); }
+
+@media (max-width: 900px) {
+  .ps-verdict-grid { grid-template-columns: 1fr; gap: 40px; }
+  .ps-verdict-data { justify-items: start; }
+}
+
+/* ── Scan images ──────────────────────────────────────────────────────── */
+.ps-scan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.ps-scan {
+  background: var(--surface-grey);
+  border-radius: var(--r-xl);
+  padding: 16px 16px 24px;
+  display: grid;
+  gap: 20px;
+}
+.ps-scan-frame {
+  aspect-ratio: 1;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--ink-band);
+}
+.ps-scan-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ps-scan figcaption {
+  padding: 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.ps-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--ash);
+}
+.ps-legend i {
+  display: block;
+  width: 96px;
+  height: 6px;
+  border-radius: var(--r-full);
+  /* Matches OpenCV's JET colormap used by the Grad-CAM overlay */
+  background: linear-gradient(90deg, #00007f, #0000ff, #00ffff, #ffff00, #ff0000, #7f0000);
+}
+@media (max-width: 767px) {
+  .ps-scan-grid { grid-template-columns: 1fr; }
+  .ps-scan { border-radius: var(--r-lg); }
+  .ps-scan-frame { border-radius: var(--r-md); }
+}
+
+/* ── Interpretation ───────────────────────────────────────────────────── */
+.ps-interpret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 64px;
+  padding-top: 48px;
+  border-top: 1px solid var(--hairline);
+}
+.ps-interpret-head { display: grid; gap: 16px; align-content: start; }
+.ps-prose { color: var(--stone); }
+.ps-prose strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 900px) {
+  .ps-interpret { grid-template-columns: 1fr; gap: 24px; }
+}
+
+/* ── Report CTA card ──────────────────────────────────────────────────── */
+.st-key-report {
+  margin: 0 var(--gutter) var(--section-y);
+  width: auto !important;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 40px 48px;
+  box-shadow: var(--shadow-1);
+}
+.ps-report-copy { display: grid; gap: 10px; }
+.ps-report-copy .ps-title { font-size: clamp(24px, 2.2vw, 28px); }
+@media (max-width: 767px) {
+  .st-key-report { padding: 28px 24px; }
+}
+
+/* The single action-blue moment on a results view */
+.st-key-download_report { width: 100%; }
+.st-key-download_report button {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 28px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: none;
+  border-radius: var(--r-full);
+  font: 600 16px/1 var(--sans);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.st-key-download_report button:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+  filter: brightness(0.92);
+}
+.st-key-download_report button:active { transform: scale(0.98); }
+.st-key-download_report button p { font: 600 16px/1 var(--sans); }
+
+/* ── Model band ───────────────────────────────────────────────────────── */
+.ps-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+}
+@media (max-width: 767px) {
+  .ps-stats { gap: 16px; }
+  .ps-stat { width: 148px; }
+  .ps-stat .ps-stat-num { font-size: 32px; }
+  .ps-stat--lg { width: 184px; }
+  .ps-stat--lg .ps-stat-num { font-size: 40px; }
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+.ps-footer {
+  background: var(--ink-band-soft);
+  color: var(--on-primary);
+  padding: 80px var(--gutter) 40px;
+}
+.ps-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 64px;
+  padding-bottom: 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.ps-footer-brand { display: grid; gap: 20px; align-content: start; }
+.ps-footer-brand .ps-wordmark { color: var(--on-primary); }
+.ps-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.ps-footer-cols .ps-eyebrow { color: var(--mute); margin-bottom: 16px; }
+.ps-footer-cols ul { list-style: none; display: grid; gap: 10px; }
+.ps-footer-cols li { font: 400 15px/1.4 var(--sans); color: var(--on-primary); }
+.ps-footer-note {
+  padding-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 48px;
+}
+.ps-footer-note p { max-width: 760px; }
+@media (max-width: 1023px) {
+  .ps-footer-top { grid-template-columns: 1fr; gap: 48px; }
+  .ps-footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Streamlit widgets that stay in the flow ──────────────────────────── */
+[data-testid="stSpinner"] {
+  padding: 0 var(--gutter) 48px;
+  font-family: var(--sans);
+  color: var(--stone);
+}
+[data-testid="stAlert"] { margin: 0 var(--gutter) var(--section-y); }

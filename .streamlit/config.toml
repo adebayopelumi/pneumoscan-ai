@@ -1,0 +1,23 @@
+# PneumoScan theme — warm-paper palette from DESIGN.md.
+# Layout, typography and component styling live in app/assets/theme.css.
+
+[theme]
+base = "light"
+# Stone: the warm neutral for focus rings, spinners and other quiet accents.
+# Action blue (#2a72de) is reserved for the single primary CTA in theme.css.
+primaryColor = "#4a4741"
+backgroundColor = "#f7f1e8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c1b1a"
+linkColor = "#4a4741"
+borderColor = "#e1dcd3"
+redColor = "#e33a22"
+greenColor = "#5c6f5d"
+yellowColor = "#af751b"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap, sans-serif"
+baseRadius = "12px"
+buttonRadius = "full"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
