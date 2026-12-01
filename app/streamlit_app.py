@@ -34,7 +34,9 @@ def heatmap_region(cam: np.ndarray) -> str:
         return "bilateral lung fields"
     if dv > dh:
         return ("upper" if tv > bv else "lower") + " lung fields"
-    return ("left" if lv > rv else "right") + "-sided lung field"
+    # Radiographs are displayed facing the patient: the image's left half is the
+    # patient's right lung (the "R" marker sits on that side).
+    return ("right" if lv > rv else "left") + "-sided lung field"
 
 
 def build_explanation(prediction: str, confidence: float, cam: np.ndarray) -> str:
@@ -51,14 +53,18 @@ def build_explanation(prediction: str, confidence: float, cam: np.ndarray) -> st
             f"Similar appearances can also occur with consolidation, pleural effusion, or atelectasis - "
             f"a clinical evaluation is essential for an accurate diagnosis."
         )
+    # Grad-CAM targets the predicted class and is min-max scaled per image, so a
+    # Normal heatmap always has a hot spot: it marks evidence *for* a normal
+    # reading, not weak or absent pneumonia signal.
     return (
         f"The model predicted **Normal** with **{pct} confidence**. "
-        f"The Grad-CAM heatmap shows low, diffuse activation across the lung fields - no specific "
-        f"region triggered a strong pneumonia signal. "
+        f"For a Normal prediction, the Grad-CAM heatmap shows the regions that most supported "
+        f"a normal reading - here they are strongest in the **{region}**. "
+        f"The heatmap is scaled per image, so its warm areas show relative influence, not "
+        f"abnormality. "
         f"Clear lung fields (appearing dark on X-ray) with no areas of consolidation or increased "
-        f"opacity are consistent with healthy lung tissue. "
-        f"The mild activations in the **{region}** are within expected variation and did not reach "
-        f"a threshold the model associates with pathology."
+        f"opacity are consistent with healthy lung tissue, and the model did not find the density "
+        f"patterns it associates with pneumonia."
     )
 
 
@@ -369,8 +375,9 @@ def scan_html(image: Image.Image, heatmap_arr: np.ndarray, prediction: str, regi
         reading = (f"Warm areas influenced the prediction most. Here the strongest activation "
                    f"sits in the <strong>{region}</strong>.")
     else:
-        reading = (f"Activation stays low and diffuse, peaking slightly in the "
-                   f"<strong>{region}</strong>.")
+        reading = (f"Warm areas show what supported the normal reading. Here they are "
+                   f"strongest in the <strong>{region}</strong>. The map is scaled per image, "
+                   f"so warm means relative influence, not abnormality.")
     return f"""
 <section class="ps ps-band ps-band--flush-bottom">
   <div class="ps-section-head">
