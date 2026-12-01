@@ -168,7 +168,8 @@ medical-image-classification-app
 ├── launcher.py              # Native macOS window (pywebview)
 ├── launch.command           # Double-click launcher for macOS
 ├── requirements.txt
-└── Dockerfile
+├── Dockerfile
+└── LICENSE                  # MIT
 ```
 
 ---
@@ -262,6 +263,12 @@ Have a computer-vision idea? I can take it from data to a working product: I tra
 - ML-powered web apps
 - PDF and report automation
 - Docker deployment
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). The dataset is not included and is subject to its own terms on [Kaggle](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia).
 
 ---
 
