@@ -1,4 +1,25 @@
 #!/bin/bash
-PROJECT="/Users/admin/Documents/medical-image-classification-app"
-cd "$PROJECT"
-exec /Users/admin/miniconda3/bin/python "$PROJECT/launcher.py"
+# Opens PneumoScan in a native window. The project is the folder that contains
+# PneumoScan.app, so the app keeps working wherever the project is moved.
+PROJECT="$(cd "$(dirname "$0")/../../.." && pwd)"
+cd "$PROJECT" || exit 1
+LOG="$HOME/Library/Logs/PneumoScan.log"
+
+# Apps opened from Finder don't get your shell's PATH, so look for a Python that
+# has the app's packages: a project virtualenv first, then common install places.
+for PY in \
+    "$PROJECT/.venv/bin/python" \
+    "$PROJECT/venv/bin/python" \
+    "$HOME/miniconda3/bin/python" \
+    "$HOME/anaconda3/bin/python" \
+    "$HOME/miniforge3/bin/python" \
+    "/opt/homebrew/bin/python3" \
+    "/usr/local/bin/python3" \
+    "$(command -v python3)"; do
+    if [ -x "$PY" ] && "$PY" -c "import streamlit, webview" >/dev/null 2>&1; then
+        exec "$PY" "$PROJECT/launcher.py" >>"$LOG" 2>&1
+    fi
+done
+
+osascript -e 'display alert "PneumoScan could not start" message "No Python with the app'"'"'s packages was found. In Terminal, run:  pip install -r requirements.txt pywebview"' >/dev/null 2>&1
+exit 1

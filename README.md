@@ -237,7 +237,7 @@ pip install pywebview
 python launcher.py
 ```
 
-`PneumoScan.app` wraps `launcher.py`. Its start script contains an absolute project path, so update `PneumoScan.app/Contents/MacOS/PneumoScan` if you move the project.
+Or double-click `PneumoScan.app` in the project folder, which runs `launcher.py` for you. It finds the project wherever you keep it, and uses the first Python it finds with the app's packages: a `.venv` or `venv` in the project, then Miniconda, Anaconda, Miniforge or Homebrew. If it won't open, check `~/Library/Logs/PneumoScan.log`.
 
 ---
 
